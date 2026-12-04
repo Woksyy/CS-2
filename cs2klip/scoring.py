@@ -127,14 +127,17 @@ def pick_moments(
 
     moments = []
     for peak in taken:
-        start = peak - clip.pre_roll
-        end = peak + clip.post_roll
-        # Heyecan zirveden sonra da sürüyorsa klibi uzat (max_duration'a kadar).
-        threshold = detect.min_score * 0.6
-        i = int(end)
-        while i < n and total[i] >= threshold and (i - start) < clip.max_duration:
-            i += 1
-        end = max(end, float(i))
+        # Chat ve spikerler en çok olaydan SONRA, tekrar (replay) gösterilirken coşuyor.
+        # Zirveye göre kesmek klibi replay'e düşürüyor. Bunun yerine heyecanın BAŞLADIĞI
+        # anı bul (zirveden geriye, puan zirvenin belli bir oranının altına inene kadar):
+        # canlı olay oradadır.
+        level = float(total[peak]) * detect.onset_frac
+        anchor = peak
+        lookback_limit = max(0, peak - int(detect.max_lookback))
+        while anchor > lookback_limit and total[anchor - 1] >= level:
+            anchor -= 1
+        start = anchor - clip.pre_roll
+        end = anchor + clip.post_roll
         if end - start < clip.min_duration:
             end = start + clip.min_duration
         if end - start > clip.max_duration:
@@ -145,7 +148,7 @@ def pick_moments(
             start = 0.0
         end = min(end, float(n))
         moments.append(Moment(
-            peak=float(peak), start=float(start), end=float(end),
+            peak=float(anchor), start=float(start), end=float(end),
             score=float(total[peak]), chat_score=float(chat_z[peak]), audio_score=float(audio_z[peak]),
         ))
     moments.sort(key=lambda m: m.start)

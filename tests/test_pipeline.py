@@ -177,3 +177,19 @@ def test_fast_mode_uses_sections(tmp_path, monkeypatch):
     assert len(clips) >= 2
     for c in clips:
         assert (out / c["file"]).exists()
+
+
+def test_clip_anchored_at_onset_not_replay_peak():
+    """Chat 100. sn'de patlamaya başlıyor, replay sırasında 140'ta zirve yapıyor.
+    Klip canlı anı (100 civarı) içermeli, replay zirvesini değil."""
+    n = 600
+    rng = np.random.default_rng(1)
+    chat_sig = rng.poisson(1, n).astype(float)
+    chat_sig[100:150] += np.linspace(5, 30, 50)  # olay -> replay boyunca artan coşku
+    det = DetectConfig(chat_delay=0, chat_weight=1, audio_weight=0)
+    clip = ClipConfig()
+    total, cz, az = scoring.combine(chat_sig, np.zeros(n), det)
+    moments = scoring.pick_moments(total, cz, az, det, clip)
+    m = max(moments, key=lambda m: m.score)
+    assert m.start <= 100 <= m.end
+    assert m.end < 140

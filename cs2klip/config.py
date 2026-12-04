@@ -31,16 +31,21 @@ class DetectConfig:
     # En fazla kaç klip.
     max_clips: int = 8
     # İki klip arasındaki minimum mesafe (saniye).
-    min_gap: float = 45.0
+    min_gap: float = 60.0
     # Videonun ilk ve son bu kadar saniyesinde an aranmaz (açılış/kapanış, kayıt kesilmesi).
     edge_skip: float = 60.0
+    # Klip, heyecanın zirvesine değil başladığı ana göre kesilir (replay'leri atlamak için).
+    # Başlangıç: zirveden geriye giderken puanın zirvenin bu oranının altına düştüğü yer.
+    onset_frac: float = 0.4
+    # Başlangıcı ararken zirveden en fazla bu kadar saniye geriye gidilir.
+    max_lookback: float = 90.0
 
 
 @dataclass
 class ClipConfig:
     # Zirveden önce ve sonra alınacak süre.
-    pre_roll: float = 20.0
-    post_roll: float = 8.0
+    pre_roll: float = 15.0
+    post_roll: float = 15.0
     min_duration: float = 15.0
     max_duration: float = 60.0
     # Dikey format: "blur" (bulanık arka plan), "crop" (ortadan kes), "facecam" (kamera üstte).

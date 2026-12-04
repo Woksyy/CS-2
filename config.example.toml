@@ -14,13 +14,15 @@ keyword_bonus = 1.0
 min_score = 2.0         # bu puanın altı hiç seçilmez
 relative_min = 0.35     # en iyi anın %35'ine ulaşamayanlar elenir
 max_clips = 8
-min_gap = 45.0          # iki klip arası en az kaç saniye
+min_gap = 60.0          # iki klip arası en az kaç saniye
 edge_skip = 60.0        # videonun ilk ve son 60 sn'sinde an arama
+onset_frac = 0.4        # klip heyecanın başladığı ana göre kesilir (replay'e düşmesin)
+max_lookback = 90.0
 # keywords = ["ace", "clutch", "wtf", "helal", "efsane", "oha"]
 
 [clip]
-pre_roll = 20.0         # zirveden önce kaç saniye
-post_roll = 8.0         # zirveden sonra kaç saniye
+pre_roll = 15.0         # canlı olaydan önce kaç saniye
+post_roll = 15.0        # canlı olaydan sonra kaç saniye
 min_duration = 15.0
 max_duration = 60.0
 layout = "blur"         # blur | crop | facecam
