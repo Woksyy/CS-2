@@ -144,3 +144,36 @@ def test_mpegts_source_is_remuxed(tmp_path):
                          capture_output=True, text=True).stdout
     assert "mp4" in fmt
     assert ensure_seekable_mp4(mp4) == mp4
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg yok")
+def test_fast_mode_uses_sections(tmp_path, monkeypatch):
+    """Hızlı mod: analiz sadece ses dosyasıyla, klipler bölüm dosyalarından kesilir."""
+    import cs2klip.download as dlmod
+
+    src = tmp_path / "stream.mp4"
+    _make_stream(src, 180)
+    audio = tmp_path / "x.audio.m4a"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vn", "-c:a", "copy", str(audio)], check=True)
+
+    monkeypatch.setattr(dlmod, "download_audio",
+                        lambda url, out: dlmod.Download("x", "Test", audio, None))
+
+    def fake_sections(url, out_dir, fmt, ranges):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        res = {}
+        for s, e in ranges:
+            p = out_dir / f"x_{int(s)}-{int(e)}.mp4"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(s), "-i", str(src), "-t", str(e - s),
+                            "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", str(p)], check=True)
+            res[(s, e)] = p
+        return res
+    monkeypatch.setattr(dlmod, "download_sections", fake_sections)
+
+    out = tmp_path / "out"
+    monkeypatch.chdir(tmp_path)
+    assert main(["https://youtube.com/watch?v=x", "--out", str(out)]) == 0
+    clips = json.loads((out / "manifest.json").read_text())["clips"]
+    assert len(clips) >= 2
+    for c in clips:
+        assert (out / c["file"]).exists()

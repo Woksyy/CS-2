@@ -39,7 +39,7 @@ def analyze(video_path: Path, chat_path: Path | None, cfg: Config) -> list[scori
 
 
 def make_clips(
-    video_path: Path,
+    video_path: Path | dict,
     moments: list[scoring.Moment],
     out_dir: Path,
     cfg: Config,
@@ -55,7 +55,12 @@ def make_clips(
         log.info("[%d/%d] %s - %s (puan %.2f) -> %s", i, len(moments),
                  fmt_time(m.start), fmt_time(m.end), m.score, name)
         if not dry_run:
-            clip.cut_vertical(video_path, path, m.start, m.end, cfg.clip)
+            if isinstance(video_path, dict):
+                # Hızlı mod: her an için ayrı indirilmiş bölüm, 0'dan başlıyor.
+                src = clip.ensure_seekable_mp4(video_path[(m.start, m.end)])
+                clip.cut_vertical(src, path, 0.0, m.end - m.start, cfg.clip)
+            else:
+                clip.cut_vertical(video_path, path, m.start, m.end, cfg.clip)
             path = add_subtitles(path)
         entries.append({
             "file": str(path.relative_to(out_dir)) if path.is_relative_to(out_dir) else str(path),
@@ -70,7 +75,7 @@ def make_clips(
 
     manifest = out_dir / "manifest.json"
     manifest.write_text(json.dumps({
-        "source": source_url or str(video_path),
+        "source": source_url or str(video_path if not isinstance(video_path, dict) else ""),
         "title": title,
         "layout": cfg.clip.layout,
         "clips": entries,

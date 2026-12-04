@@ -5,7 +5,9 @@ YouTube'daki CS2 yayınlarından en heyecanlı anları otomatik bulur, 15-60 san
 
 Nasıl çalışır:
 
-1. **İndirme:** `yt-dlp` ile yayının kaydını (VOD) ve chat tekrarını indirir.
+1. **İndirme:** `yt-dlp` ile önce sadece yayının **sesini** ve chat tekrarını indirir
+   (12 saatlik yayında ~0,7 GB). Anlar bulunduktan sonra sadece o anların videosu iner.
+   Videonun tamamını indirmek için `--full` kullan.
 2. **Analiz:** İki sinyal saniye saniye çıkarılır:
    - **Chat yoğunluğu:** Mesaj sayısı patlayan anlar. "ace", "clutch", "wtf", "helal" gibi
      kelimeler ve BÜYÜK HARFLE yazılan mesajlar ekstra puan alır. Chat, olaydan birkaç saniye
