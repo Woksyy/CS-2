@@ -46,6 +46,9 @@ python -m cs2klip "https://www.youtube.com/watch?v=VIDEO_ID" --dry-run
 # Kamera sol üstteyse: kamera üstte, oyun altta
 python -m cs2klip "URL" --layout facecam
 
+# Süren bir canlı yayının sadece son 60 dakikası (yayının bitmesini beklemez)
+python -m cs2klip "URL" --last 60
+
 # Süren bir canlı yayını baştan kaydet (yayın bitince analiz başlar)
 python -m cs2klip "URL" --live-from-start
 
@@ -84,6 +87,8 @@ altta, ekranın dörtte biri kadarsa: `[0.75, 0.7, 0.25, 0.3]`.
 - **Hiç an bulunamıyor:** `min_score` değerini düşür (örneğin 1.5).
 - **Klipler olaydan sonra başlıyor:** `pre_roll` değerini artır ya da `chat_delay`'i büyüt.
 - **Chat'i az olan yayın:** `chat_weight = 0.3`, `audio_weight = 0.7` yap.
+- **`--last` ile canlı yayın:** Canlıyken geçmiş chat mesajlarına ulaşılamıyor, bu yüzden
+  anlar sadece sese göre bulunur. En iyi sonuç için yayın bitince normal şekilde çalıştır.
 - **Chat tekrarı yoksa** (yayıncı kapattıysa) script otomatik olarak sadece sese göre çalışır.
 
 ## Testler

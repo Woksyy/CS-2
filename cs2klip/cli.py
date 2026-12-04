@@ -4,6 +4,7 @@
   python -m cs2klip "https://www.youtube.com/watch?v=VIDEO_ID"
   python -m cs2klip --video yayin.mp4 --chat yayin.live_chat.json
   python -m cs2klip URL --dry-run          # sadece anları listele, kesme
+  python -m cs2klip URL --last 60          # canlı yayının son 60 dakikası
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--layout", choices=["blur", "crop", "facecam"], help="Dikey düzen")
     p.add_argument("--max-clips", type=int, help="En fazla klip sayısı")
     p.add_argument("--live-from-start", action="store_true", help="Süren canlı yayını baştan kaydet")
+    p.add_argument("--last", type=float, metavar="DAKİKA",
+                   help="Süren canlı yayının sadece son N dakikasını indir (yayının bitmesini beklemez)")
     p.add_argument("--dry-run", action="store_true", help="Klip kesmeden sadece anları listele")
     p.add_argument("-v", "--verbose", action="store_true")
     return p
@@ -54,9 +57,12 @@ def main(argv: list[str] | None = None) -> int:
         video_path, chat_path = args.video, args.chat
         name = video_path.stem
     else:
-        from .download import download_stream
+        from .download import download_live_window, download_stream
         dl_dir = Path(cfg.output_dir) / "downloads"
-        dl = download_stream(args.url, dl_dir, cfg.video_format, args.live_from_start)
+        if args.last:
+            dl = download_live_window(args.url, dl_dir, cfg.video_format, args.last)
+        else:
+            dl = download_stream(args.url, dl_dir, cfg.video_format, args.live_from_start)
         video_path, chat_path, title, name = dl.video_path, args.chat or dl.chat_path, dl.title, dl.video_id
 
     out_dir = args.out or Path(cfg.output_dir) / name

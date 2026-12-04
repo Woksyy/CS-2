@@ -115,3 +115,16 @@ def test_end_to_end(tmp_path, layout):
     assert (vstream["width"], vstream["height"]) == (1080, 1920)
     assert any(s["codec_type"] == "audio" for s in info["streams"])
     assert 14 <= float(info["format"]["duration"]) <= 61
+
+
+def test_last_window_takes_tail_and_stops():
+    from cs2klip.download import _last_window
+
+    def orig(ctx):
+        total = 100
+        for i in range(total):
+            yield {"url": f"u{i}", "fragment_count": total}
+        raise AssertionError("şu ana gelince durmalıydı")
+
+    frags = list(_last_window(orig, seconds=50, frag_duration=5)({}))
+    assert [f["url"] for f in frags] == [f"u{i}" for i in range(90, 100)]
