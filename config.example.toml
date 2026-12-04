@@ -1,0 +1,32 @@
+# Bu dosyayı config.toml olarak kopyala ve --config config.toml ile kullan.
+# Yazmadığın ayarlar varsayılan değerinde kalır.
+
+output_dir = "output"
+video_format = "bv*[height<=1080]+ba/b[height<=1080]/b"
+
+[detect]
+chat_delay = 6.0        # chat olaydan kaç saniye sonra patlıyor
+chat_window = 10.0
+audio_window = 3.0
+chat_weight = 0.6       # chat ve sesin toplam puandaki ağırlığı
+audio_weight = 0.4
+keyword_bonus = 1.0
+min_score = 2.0         # bu puanın altı hiç seçilmez
+relative_min = 0.35     # en iyi anın %35'ine ulaşamayanlar elenir
+max_clips = 8
+min_gap = 45.0          # iki klip arası en az kaç saniye
+# keywords = ["ace", "clutch", "wtf", "helal", "efsane", "oha"]
+
+[clip]
+pre_roll = 20.0         # zirveden önce kaç saniye
+post_roll = 8.0         # zirveden sonra kaç saniye
+min_duration = 15.0
+max_duration = 60.0
+layout = "blur"         # blur | crop | facecam
+facecam_box = [0.0, 0.0, 0.25, 0.3]   # x, y, genişlik, yükseklik (0-1 arası oran)
+game_crop_width = 0.6
+width = 1080
+height = 1920
+fps = 30
+crf = 20
+preset = "veryfast"
