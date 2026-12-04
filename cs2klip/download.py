@@ -40,7 +40,15 @@ def download_stream(url: str, out_dir: Path, video_format: str, live_from_start:
         "quiet": False,
     }
     with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
+        info = ydl.extract_info(url, download=False)
+        if info.get("live_status") == "is_live":
+            # Canlı yayında yt-dlp chat'i videodan önce ve yayın bitene kadar indirir;
+            # bu da videonun kaçmasına yol açar. Canlıda chat'i atla, sadece ses kullan.
+            log.warning("Yayın canlı: %s kaydediliyor, yayın bitince analiz başlayacak. "
+                        "Canlıda chat alınamıyor, anlar sese göre bulunacak.",
+                        "baştan itibaren" if live_from_start else "şu andan itibaren")
+            info["requested_subtitles"] = None
+        ydl.process_info(info)
 
     video_id = info["id"]
     video_path = out_dir / f"{video_id}.mp4"
