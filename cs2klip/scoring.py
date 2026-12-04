@@ -8,7 +8,7 @@ import numpy as np
 
 from .config import ClipConfig, DetectConfig
 
-Z_CAP = 10.0
+Z_CAP = 25.0
 
 
 @dataclass
@@ -81,7 +81,9 @@ def combine(
     if chat is not None and chat.sum() > 0:
         c = rolling_mean(fit(chat), int(cfg.chat_window))
         c = shift_earlier(c, cfg.chat_delay)
-        chat_z = robust_z(c)
+        # Uzun yayınlarda chat çoğunlukla sakin olduğu için z-skorları çok büyüyor ve
+        # tavana vuruyor; o zaman bütün patlamalar eşit görünüyor. log ile sıkıştır.
+        chat_z = robust_z(np.log1p(c))
     else:
         w_chat, w_audio = 0.0, 1.0
 
