@@ -27,8 +27,8 @@ Gerekenler: **Python 3.11+** ve **ffmpeg**.
 # macOS:    brew install ffmpeg
 # Linux:    sudo apt install ffmpeg
 
-git clone https://github.com/Woksyy/cs2-klip.git
-cd cs2-klip
+git clone https://github.com/Woksyy/CS-2.git
+cd CS-2
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
