@@ -5,7 +5,7 @@ output_dir = "output"
 video_format = "bv*[height<=1080]+ba/b[height<=1080]/b"
 
 [detect]
-chat_delay = 6.0        # chat olaydan kaç saniye sonra patlıyor
+chat_delay = 25.0       # chat olaydan kaç saniye sonra patlıyor (yayın gecikmesi + tepki)
 chat_window = 10.0
 audio_window = 3.0
 chat_weight = 0.6       # chat ve sesin toplam puandaki ağırlığı
@@ -21,7 +21,7 @@ max_lookback = 90.0
 # keywords = ["ace", "clutch", "wtf", "helal", "efsane", "oha"]
 
 [clip]
-pre_roll = 15.0         # canlı olaydan önce kaç saniye
+pre_roll = 20.0         # canlı olaydan önce kaç saniye
 post_roll = 15.0        # canlı olaydan sonra kaç saniye
 min_duration = 15.0
 max_duration = 60.0

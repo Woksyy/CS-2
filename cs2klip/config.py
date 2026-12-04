@@ -10,7 +10,7 @@ from pathlib import Path
 @dataclass
 class DetectConfig:
     # Chat, oyundaki olaydan birkaç saniye sonra patlar. Bu kadar saniye geri kaydırılır.
-    chat_delay: float = 6.0
+    chat_delay: float = 25.0
     # Chat mesajları bu kadar saniyelik pencerede toplanır.
     chat_window: float = 10.0
     # Ses yüksekliği bu kadar saniyelik pencerede yumuşatılır.
@@ -44,7 +44,7 @@ class DetectConfig:
 @dataclass
 class ClipConfig:
     # Zirveden önce ve sonra alınacak süre.
-    pre_roll: float = 15.0
+    pre_roll: float = 20.0
     post_roll: float = 15.0
     min_duration: float = 15.0
     max_duration: float = 60.0
