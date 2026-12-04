@@ -32,6 +32,8 @@ class DetectConfig:
     max_clips: int = 8
     # İki klip arasındaki minimum mesafe (saniye).
     min_gap: float = 45.0
+    # Videonun ilk ve son bu kadar saniyesinde an aranmaz (açılış/kapanış, kayıt kesilmesi).
+    edge_skip: float = 60.0
 
 
 @dataclass

@@ -15,6 +15,7 @@ min_score = 2.0         # bu puanın altı hiç seçilmez
 relative_min = 0.35     # en iyi anın %35'ine ulaşamayanlar elenir
 max_clips = 8
 min_gap = 45.0          # iki klip arası en az kaç saniye
+edge_skip = 60.0        # videonun ilk ve son 60 sn'sinde an arama
 # keywords = ["ace", "clutch", "wtf", "helal", "efsane", "oha"]
 
 [clip]

@@ -68,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = args.out or Path(cfg.output_dir) / name
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    from .clip import ensure_seekable_mp4
+    video_path = ensure_seekable_mp4(video_path)
+
     moments = analyze(video_path, chat_path, cfg)
     if not moments:
         log.warning("Eşiği geçen an bulunamadı. config'de detect.min_score değerini düşürmeyi dene.")

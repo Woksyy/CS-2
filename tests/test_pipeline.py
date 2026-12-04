@@ -41,13 +41,14 @@ def test_pick_moments_respects_gap_and_bounds():
     audio_sig[100:104] = -5
     audio_sig[110:114] = -5  # aynı olay, ayrı klip olmamalı
     audio_sig[400:404] = -5
-    audio_sig[2:4] = -5      # başta, start 0'a oturmalı
+    audio_sig[2:4] = -5      # en başta: açılış sayılır, seçilmemeli
     det = DetectConfig(min_gap=45)
     clip = ClipConfig()
     total, cz, az = scoring.combine(None, audio_sig, det)
     moments = scoring.pick_moments(total, cz, az, det, clip)
     peaks = sorted(m.peak for m in moments)
-    assert len(moments) == 3
+    assert len(moments) == 2
+    assert all(p > 20 for p in peaks)
     assert any(95 <= p <= 115 for p in peaks) and any(395 <= p <= 405 for p in peaks)
     for m in moments:
         assert m.start >= 0 and m.end <= n
@@ -128,3 +129,18 @@ def test_last_window_takes_tail_and_stops():
 
     frags = list(_last_window(orig, seconds=50, frag_duration=5)({}))
     assert [f["url"] for f in frags] == [f"u{i}" for i in range(90, 100)]
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="ffmpeg yok")
+def test_mpegts_source_is_remuxed(tmp_path):
+    from cs2klip.clip import ensure_seekable_mp4
+    mp4 = tmp_path / "a.mp4"
+    _make_stream(mp4, 20, loud_at=(5,))
+    ts = tmp_path / "live.mp4"  # canlı kayıt gibi: uzantı mp4, içi TS
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp4), "-c", "copy", "-f", "mpegts", str(ts)], check=True)
+    out = ensure_seekable_mp4(ts)
+    assert out != ts and out.exists()
+    fmt = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=format_name", "-of", "csv=p=0", str(out)],
+                         capture_output=True, text=True).stdout
+    assert "mp4" in fmt
+    assert ensure_seekable_mp4(mp4) == mp4

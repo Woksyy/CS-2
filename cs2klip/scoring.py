@@ -110,11 +110,15 @@ def pick_moments(
     order = np.argsort(total)[::-1]
     if n == 0:
         return []
+    # Kısa videolarda kenar payı videonun %5'ini geçmesin.
+    edge = min(detect.edge_skip, 0.05 * n)
     floor = max(detect.min_score, float(total[order[0]]) * detect.relative_min)
     taken: list[int] = []
     for idx in order:
         if total[idx] < floor or len(taken) >= detect.max_clips:
             break
+        if idx < edge or idx > n - edge:
+            continue
         if any(abs(int(idx) - t) < detect.min_gap for t in taken):
             continue
         taken.append(int(idx))

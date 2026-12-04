@@ -40,6 +40,25 @@ def vertical_filter(cfg: ClipConfig) -> str:
     raise ValueError(f"Bilinmeyen düzen: {cfg.layout} (blur, crop, facecam olabilir)")
 
 
+def ensure_seekable_mp4(src: Path) -> Path:
+    """Canlı kayıtlar .mp4 uzantılı ama içi MPEG-TS olabiliyor. TS'de `-ss` ile arama
+    sesi doğru yerden, görüntüyü ise bir sonraki anahtar kareden başlatıyor ve klipte
+    saniyelerce ses kayması oluşuyor. Bu yüzden önce yeniden kodlamadan gerçek MP4'e çevir."""
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=format_name", "-of", "csv=p=0", str(src)],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    if "mpegts" not in out:
+        return src
+    dst = src.with_name(src.stem + "_remux.mp4")
+    if not dst.exists():
+        tmp = dst.with_suffix(".tmp.mp4")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-map", "0", "-c", "copy",
+                        "-movflags", "+faststart", str(tmp)], check=True)
+        tmp.replace(dst)
+    return dst
+
+
 def cut_vertical(src: Path, dst: Path, start: float, end: float, cfg: ClipConfig) -> Path:
     dst.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
