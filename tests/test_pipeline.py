@@ -91,7 +91,8 @@ def test_loudness_finds_bursts(tmp_path):
 def test_end_to_end(tmp_path, layout):
     v = tmp_path / "stream.mp4"
     _make_stream(v)
-    msgs = [{"t": 66 + i * 0.1, "text": "ACE WTF"} for i in range(40)]
+    # Chat, olaydan (60. sn) varsayılan gecikme kadar (25 sn) sonra patlıyor.
+    msgs = [{"t": 85 + i * 0.1, "text": "ACE WTF"} for i in range(40)]
     msgs += [{"t": float(t), "text": "selam"} for t in range(0, 180, 7)]
     c = tmp_path / "chat.json"
     c.write_text(json.dumps(msgs))
@@ -104,8 +105,8 @@ def test_end_to_end(tmp_path, layout):
     clips = manifest["clips"]
     assert len(clips) >= 2
     peaks = [c["peak"] for c in clips]
-    assert any(55 <= p <= 70 for p in peaks)
-    assert any(135 <= p <= 145 for p in peaks)
+    assert any(50 <= p <= 66 for p in peaks), peaks
+    assert any(130 <= p <= 146 for p in peaks), peaks
 
     first = out / clips[0]["file"]
     info = json.loads(subprocess.run(
