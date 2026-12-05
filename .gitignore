@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+output/
+*.mp4
+*.part
+*.live_chat.json
+config.toml
+.env
